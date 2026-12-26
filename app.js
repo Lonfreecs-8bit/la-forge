@@ -11,7 +11,8 @@ const save=()=>ecrire(KEY,S);
 /* ---------- Dates ---------- */
 const p2=n=>String(n).padStart(2,"0");
 // Une séance finie à 1h du matin compte pour la veille : la journée change à 4h.
-const auj=()=>{const d=new Date(Date.now()-4*36e5);return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate());};
+const iso=ms=>{const d=new Date(ms);return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate());};
+const auj=()=>{const vrai=iso(Date.now());return vrai===PLAN[0].date?vrai:iso(Date.now()-4*36e5);}; // sauf le premier jour : pas de veille au programme
 const utc=i=>{const[y,m,d]=i.split("-").map(Number);return Date.UTC(y,m-1,d);};
 const ecart=(a,b)=>Math.round((utc(b)-utc(a))/864e5);
 const plus=(i,n)=>new Date(utc(i)+n*864e5).toISOString().slice(0,10);
@@ -68,6 +69,7 @@ function vJour(){const d=auj(),j=jour(d),out=[h("p",{class:"when"},maj(joli(d))+
       h("p",{class:"fin"},[duree(t.m),testee(t)?etapes(t).length+" étapes":null,testee(t)?"fini quand ton score est noté":null].filter(Boolean).join(" · ")),t.d?h("p",{class:"fin"},t.d):null,
       h("div",{class:"row"},h("button",{class:"main",on:()=>ouvrir(t.id)},"Commencer"),testee(t)&&t.m>=60&&t.k==="learn"?h("button",{class:"link",on:()=>ouvrir(t.id,true)},"J'ai seulement 25 min"):null)));
     else if(j.tasks.length)out.push(h("div",{class:"card now"},h("h1",{class:"serif"},"C'est fini pour aujourd'hui."),h("p",{class:"dim"},demain(d))));}
+  if(!Object.keys(KIT.cartes||{}).length)out.push(h("div",{class:"row",style:"margin-top:14px"},h("button",{on:()=>$("#fichier").click()},"Importer le kit de questions")));
   if(j.tasks.length>1)out.push(h("h2",{},"Le programme du jour"),h("div",{class:"list"},j.tasks.map(t=>ligne(t))));
   const h0=jour(plus(d,-1)),manque=h0?h0.tasks.filter(t=>testee(t)&&!S.done[t.id]):[];
   if(manque.length&&!ex.length)out.push(h("h2",{},"Hier a sauté en partie"),h("div",{class:"card"},h("p",{},"Fais d'abord ta séance du jour. Ensuite, demande à Claude de replacer ce qui manque dans un créneau moins utile."),
