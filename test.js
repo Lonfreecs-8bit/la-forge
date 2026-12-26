@@ -1,10 +1,15 @@
-// node test.js : chaque tâche du planning doit avoir une clé unique, sinon deux coches se confondent.
+// node test.js : clés uniques, liens complets, jours dans l'ordre, anciennes coches d'anatomie et d'Anki conservées.
 const assert = require("assert");
-const html = require("fs").readFileSync(__dirname + "/index.html", "utf8");
-const src = html.slice(html.indexOf("const SUB ="), html.indexOf("/* ---------------- État"));
-const PLAN = new Function(src + "return PLAN;")();
-const ids = PLAN.flatMap(d => d.tasks.map(t => d.date + "-" + t.s));
-assert.strictEqual(new Set(ids).size, ids.length, "deux tâches de la même matière le même jour");
-const dates = PLAN.map(d => d.date);
-assert.deepStrictEqual(dates, [...new Set(dates)].sort(), "dates en double ou dans le désordre");
-console.log("OK :", ids.length, "tâches,", dates.length, "jours");
+const { PLAN, SUB } = require("./plan.js");
+const t = PLAN.flatMap(j => j.tasks.map(x => ({ ...x, date: j.date })));
+assert.strictEqual(new Set(t.map(x => x.id)).size, t.length, "id en double");
+const d = PLAN.map(j => j.date);
+assert.deepStrictEqual(d, [...new Set(d)].sort(), "dates en double ou en désordre");
+for (const x of t) {
+  assert(x.id.startsWith(x.date), x.id);
+  assert(SUB[x.s] && x.t, x.id);
+  if (x.k !== "libre") assert(x.m > 0, "durée absente " + x.id);
+  for (const l of x.l || []) assert(l.length === 3 && Number.isInteger(l[2]), "lien " + x.id);
+}
+for (const k of ["2026-12-27-anat", "2026-12-27-anki", "2027-01-15-anat"]) assert(t.some(x => x.id === k), "ancienne clé perdue " + k);
+console.log("OK :", t.length, "tâches,", PLAN.length, "jours");

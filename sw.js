@@ -1,6 +1,6 @@
 // Réseau d'abord (les mises à jour arrivent à l'ouverture), cache si hors ligne ou trop lent.
 const CACHE = "la-forge";
-const FILES = ["./", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
+const FILES = ["./", "plan.js", "app.js", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {
   self.skipWaiting();
@@ -14,7 +14,8 @@ self.addEventListener("fetch", e => {
     const cache = await caches.open(CACHE);
     try {
       const res = await fetch(e.request, { cache: "no-cache", signal: AbortSignal.timeout(4000) });
-      if (res.ok) await cache.put(e.request, res.clone());
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      await cache.put(e.request, res.clone());
       return res;
     } catch (err) {
       const hit = await cache.match(e.request, { ignoreSearch: true });

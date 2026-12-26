@@ -10,585 +10,91 @@
 <meta name="apple-mobile-web-app-title" content="La Forge">
 <title>La Forge · Partiels janvier</title>
 <style>
-  :root{
-    --bg:#09090b; --bg2:#0d0d11; --surface:#141418; --surface2:#1b1b21;
-    --line:#26262e; --line2:#33333d;
-    --ink:#f4f1ea; --ink-dim:#9a98a4; --ink-faint:#6b6974;
-    --ember:#ff7a1a; --ember2:#ffb24d; --ember-soft:#ff7a1a26;
-    --anat:#ff8c42; --gram:#5eead4; --litt:#c4b5fd; --cult:#fda4af;
-    --mod:#7dd3fc; --civ:#93c5fd; --anki:#bef264; --rev:#fcd34d; --exam:#f87171;
-    --ease-out:cubic-bezier(.23,1,.32,1);
-    --ease-io:cubic-bezier(.77,0,.175,1);
-    --r:16px;
-  }
-  *{box-sizing:border-box}
-  html,body{margin:0;padding:0}
-  body{
-    background:
-      radial-gradient(900px 500px at 78% -8%, #2a160726 0, transparent 60%),
-      radial-gradient(700px 480px at 0% 8%, #1a0f2a1f 0, transparent 55%),
-      var(--bg);
-    color:var(--ink);
-    font-family:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-    font-feature-settings:" cv11","ss01";
-    -webkit-font-smoothing:antialiased;
-    line-height:1.5;
-    min-height:100vh;
-    padding-bottom:64px;
-  }
-  .wrap{max-width:860px;margin:0 auto;padding:0 18px}
-  .serif{font-family:"Fraunces",Georgia,"Times New Roman",serif}
-  a{color:inherit}
-
-  /* ---------- Header ---------- */
-  header{
-    position:sticky;top:0;z-index:40;padding-top:env(safe-area-inset-top);
-    backdrop-filter:blur(14px);
-    background:linear-gradient(to bottom,#09090bf2,#09090bcc 70%,#09090b00);
-    border-bottom:1px solid transparent;
-    transition:border-color .3s ease;
-  }
-  header.scrolled{border-color:var(--line)}
-  .hbar{display:flex;align-items:center;gap:14px;padding:12px 0}
-  .brand{display:flex;align-items:baseline;gap:9px;margin-right:auto;min-width:0}
-  .brand b{font-weight:600;letter-spacing:-.02em;font-size:17px}
-  .brand .sub{color:var(--ink-faint);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .stat{display:flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums;font-size:13.5px;color:var(--ink-dim)}
-  .stat b{color:var(--ink);font-weight:600}
-  .chip{
-    display:inline-flex;align-items:center;gap:7px;
-    padding:5px 11px;border:1px solid var(--line);border-radius:999px;
-    background:var(--surface);font-size:13px
-  }
-  .flame{font-size:15px;line-height:1;display:inline-block;transform-origin:50% 90%}
-  .flame.alive{animation:flick 2.6s ease-in-out infinite}
-  @keyframes flick{0%,100%{transform:rotate(-2deg) scale(1)}50%{transform:rotate(2deg) scale(1.08)}}
-
-  /* ---------- Hero ---------- */
-  .hero{padding:26px 0 8px}
-  .kicker{color:var(--ink-faint);font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;margin:0 0 10px}
-  .count{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
-  .jbig{font-size:clamp(54px,15vw,92px);line-height:.86;letter-spacing:-.04em;font-weight:600;
-        background:linear-gradient(170deg,#fff 10%,var(--ember2) 65%,var(--ember));
-        -webkit-background-clip:text;background-clip:text;color:transparent}
-  .count .meta{padding-bottom:9px}
-  .count .meta .ex{font-size:17px;font-weight:600;letter-spacing:-.01em}
-  .count .meta .dt{color:var(--ink-dim);font-size:13.5px}
-  .gbar{margin:22px 0 4px;height:9px;border-radius:999px;background:var(--surface2);overflow:hidden;position:relative;border:1px solid var(--line)}
-  .gbar>i{display:block;height:100%;border-radius:999px;width:0;
-    background:linear-gradient(90deg,var(--ember),var(--ember2));
-    transition:width .9s var(--ease-out);box-shadow:0 0 18px var(--ember-soft)}
-  .glabel{display:flex;justify-content:space-between;color:var(--ink-faint);font-size:12.5px;margin-top:9px;font-variant-numeric:tabular-nums}
-
-  /* ---------- Section ---------- */
-  section{margin-top:34px;opacity:0;transform:translateY(10px);animation:rise .6s var(--ease-out) forwards}
-  @keyframes rise{to{opacity:1;transform:none}}
-  .sec-h{display:flex;align-items:center;gap:10px;margin:0 0 14px}
-  .sec-h h2{font-size:14px;margin:0;font-weight:600;letter-spacing:-.01em}
-  .sec-h .rule{flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
-  .sec-h .mini{color:var(--ink-faint);font-size:12.5px;font-variant-numeric:tabular-nums}
-
-  /* ---------- Today card ---------- */
-  .today{
-    border:1px solid var(--line2);border-radius:var(--r);
-    background:
-      radial-gradient(420px 150px at 92% -30%, #ff7a1a1a, transparent 70%),
-      linear-gradient(180deg,var(--surface),var(--bg2));
-    padding:18px 18px 8px;position:relative;overflow:hidden
-  }
-  .today::before{content:"";position:absolute;inset:0;border-radius:var(--r);
-    box-shadow:inset 0 1px 0 #ffffff0d;pointer-events:none}
-  .today .tt{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
-  .today .tt .d{font-size:13px;color:var(--ember2);font-weight:600;letter-spacing:.02em}
-  .today .tt .ph{font-size:11.5px;color:var(--ink-faint);border:1px solid var(--line);padding:3px 9px;border-radius:999px}
-  .today .phrase{color:var(--ink-dim);font-size:13.5px;margin:2px 0 12px}
-
-  /* ---------- Task ---------- */
-  .task{display:flex;gap:13px;padding:12px 4px;border-top:1px solid var(--line);align-items:flex-start;cursor:pointer;
-    -webkit-tap-highlight-color:transparent;transition:background .2s ease}
-  .task:first-of-type{border-top:0}
-  .task:active{transform:scale(.995)}
-  .box{flex:0 0 auto;width:23px;height:23px;border-radius:7px;border:1.5px solid var(--line2);
-    margin-top:1px;position:relative;transition:border-color .2s ease,background .2s ease;background:var(--surface2)}
-  .box svg{position:absolute;inset:0;width:100%;height:100%;stroke:var(--bg);stroke-width:2.6;fill:none;
-    stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .28s var(--ease-out)}
-  .task.done .box{background:var(--sc,var(--ember));border-color:var(--sc,var(--ember))}
-  .task.done .box svg{stroke-dashoffset:0}
-  .tmain{min-width:0;flex:1}
-  .trow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .tag{font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;font-weight:600;
-    padding:2px 8px;border-radius:999px;color:var(--sc);background:color-mix(in oklab,var(--sc) 15%,transparent);
-    border:1px solid color-mix(in oklab,var(--sc) 30%,transparent)}
-  .ttl{font-size:14.5px;font-weight:550;letter-spacing:-.01em;transition:color .2s ease,opacity .2s ease}
-  .task.done .ttl{color:var(--ink-faint);text-decoration:line-through;text-decoration-color:var(--line2)}
-  .det{color:var(--ink-dim);font-size:13px;margin-top:3px}
-  .xp{margin-left:auto;color:var(--ink-faint);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;align-self:center}
-
-  /* ---------- Timeline ---------- */
-  .day{border:1px solid var(--line);border-radius:14px;background:var(--bg2);margin-bottom:10px;overflow:hidden;transition:border-color .25s ease}
-  .day.now{border-color:color-mix(in oklab,var(--ember) 45%,var(--line))}
-  .day.past{opacity:.62}
-  .dhead{display:flex;align-items:center;gap:12px;padding:13px 15px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-  .dhead:hover{background:#ffffff04}
-  .dot{flex:0 0 auto;width:9px;height:9px;border-radius:50%;background:var(--line2);position:relative}
-  .day.now .dot{background:var(--ember);box-shadow:0 0 0 4px var(--ember-soft)}
-  .day.complete .dot{background:var(--anki)}
-  .dmeta{min-width:0;flex:1}
-  .dmeta .dl{font-size:13.5px;font-weight:600;letter-spacing:-.01em}
-  .dmeta .dl .wd{color:var(--ink-faint);font-weight:400}
-  .dmeta .dp{font-size:12px;color:var(--ink-faint)}
-  .dprog{font-size:12px;color:var(--ink-faint);font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:8px}
-  .dprog .mini-bar{width:46px;height:5px;border-radius:999px;background:var(--surface2);overflow:hidden}
-  .dprog .mini-bar>i{display:block;height:100%;background:var(--ember);width:0;transition:width .6s var(--ease-out)}
-  .chev{color:var(--ink-faint);transition:transform .25s var(--ease-out);flex:0 0 auto}
-  .day.open .chev{transform:rotate(90deg)}
-  .dbody{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s var(--ease-io)}
-  .day.open .dbody{grid-template-rows:1fr}
-  .dbody>div{overflow:hidden;min-height:0}
-  .dbody .inner{padding:2px 15px 8px}
-
-  /* exam day accent */
-  .day.examday{border-color:color-mix(in oklab,var(--exam) 40%,var(--line))}
-  .day.examday .dot{background:var(--exam)}
-
-  /* ---------- Subjects ---------- */
-  .subs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-  .sub{border:1px solid var(--line);border-radius:13px;background:var(--bg2);padding:13px 14px}
-  .sub .sh{display:flex;align-items:center;gap:8px;margin-bottom:9px}
-  .sub .sh .sw{width:9px;height:9px;border-radius:50%;background:var(--sc)}
-  .sub .sh b{font-size:13px;font-weight:600}
-  .sub .pbar{height:6px;border-radius:999px;background:var(--surface2);overflow:hidden}
-  .sub .pbar>i{display:block;height:100%;background:var(--sc);width:0;transition:width .8s var(--ease-out)}
-  .sub .sc2{display:flex;justify-content:space-between;margin-top:8px;color:var(--ink-faint);font-size:12px;font-variant-numeric:tabular-nums}
-  .sub.wait{opacity:.55}
-
-  /* ---------- Toast + footer ---------- */
-  #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
-  .toast{pointer-events:auto;background:var(--surface);border:1px solid var(--line2);border-radius:12px;
-    padding:11px 15px;font-size:13.5px;display:flex;align-items:center;gap:9px;
-    box-shadow:0 12px 40px #000a, inset 0 1px 0 #ffffff0d;
-    opacity:0;transform:translateY(14px) scale(.96);transition:opacity .4s ease,transform .4s var(--ease-out)}
-  .toast.in{opacity:1;transform:none}
-  .toast b{font-weight:600}
-  footer{margin-top:40px;color:var(--ink-faint);font-size:12.5px;text-align:center;line-height:1.7}
-  footer .reset{color:var(--ink-faint);background:none;border:1px solid var(--line);border-radius:999px;
-    padding:6px 14px;font:inherit;font-size:12.5px;cursor:pointer;margin-top:12px;transition:border-color .2s,color .2s}
-  footer .reset:hover{border-color:var(--exam);color:var(--exam)}
-  canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:55}
-  .levelup{position:fixed;inset:0;z-index:58;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .4s ease}
-  .levelup.in{opacity:1}
-  .levelup .card{background:linear-gradient(180deg,var(--surface),var(--bg2));border:1px solid var(--ember);
-    border-radius:18px;padding:24px 30px;text-align:center;box-shadow:0 0 70px var(--ember-soft);
-    transform:scale(.9);transition:transform .5s var(--ease-out)}
-  .levelup.in .card{transform:none}
-  .levelup .lv{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint)}
-  .levelup .nm{font-size:26px;font-weight:600;margin-top:4px;letter-spacing:-.02em}
-
-  @media (max-width:520px){
-    .count .meta{padding-bottom:4px}
-    .hbar .brand .sub{display:none}
-    .stat.xp-h{display:none}
-  }
-  @media (prefers-reduced-motion:reduce){
-    *{animation-duration:.01ms!important;transition-duration:.08s!important}
-    .flame.alive{animation:none}
-  }
+:root{--bg:#09090b;--bg2:#0f0f13;--surface:#16161b;--surface2:#1f1f26;--line:#2a2a33;--line2:#6b6974;--ink:#f4f1ea;--dim:#b3b1bc;--faint:#94929e;
+--ember:#ff8c42;--ember2:#ffb24d;--anat:#ff8c42;--gram:#5eead4;--litt:#c4b5fd;--cult:#fda4af;--mod:#7dd3fc;--civ:#93c5fd;--anki:#bef264;--rev:#fcd34d;--exam:#f87171}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:calc(48px + env(safe-area-inset-bottom))}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+.serif{font-family:Fraunces,Georgia,"Times New Roman",serif}
+h1,h2,h3,p{margin:0}
+button,a.btn,input,textarea{font:inherit;color:inherit}
+button,a.btn{cursor:pointer;border:1px solid var(--line);background:var(--surface);border-radius:12px;min-height:44px;padding:9px 16px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+button:hover,a.btn:hover{border-color:var(--line2)}
+:focus-visible{outline:2px solid var(--ember2);outline-offset:2px}
+.main{background:var(--ember);color:#1a0d02;border-color:var(--ember);font-weight:650;min-height:52px;font-size:17px;padding:12px 24px}
+.main:hover{background:var(--ember2);border-color:var(--ember2)}
+.link{background:none;border-color:transparent;color:var(--dim);text-decoration:underline;text-underline-offset:3px;padding:9px 6px}
+header{padding:calc(14px + env(safe-area-inset-top)) 0 4px}
+header .wrap{display:flex;align-items:center;gap:12px}
+header b{font-size:18px;margin-right:auto}
+.flame{color:var(--dim);font-size:14px}
+nav{display:flex;gap:6px}
+nav button{min-height:44px;padding:6px 12px;font-size:14px;background:none;border-color:transparent;color:var(--dim)}
+nav button[aria-current=page]{background:var(--surface);border-color:var(--line);color:var(--ink)}
+.when{color:var(--dim);font-size:15px;margin:22px 0 10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px}
+.now h1{font-size:clamp(24px,4.4vw,32px);line-height:1.2;letter-spacing:-.02em;margin:4px 0 10px;font-weight:600}
+.tag{color:var(--sc);font-size:14px;font-weight:600}
+.dim{color:var(--dim)} .small{font-size:14px}
+.now .fin{margin:0 0 18px;color:var(--dim)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+h2{font-size:16px;margin:30px 0 10px;font-weight:600}
+.list{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg2)}
+.item{display:flex;width:100%;gap:12px;align-items:center;justify-content:flex-start;text-align:left;border:0;border-radius:0;border-top:1px solid var(--line);background:none;padding:12px 16px;min-height:56px}
+.item:first-child{border-top:0}
+.item:hover{background:var(--surface)}
+.item .t{flex:1;min-width:0}
+.item .t span{display:block}
+.mark{flex:0 0 22px;height:22px;border-radius:50%;border:2px solid var(--line2);display:grid;place-items:center;font-size:13px;line-height:1}
+.ok .mark{background:var(--sc);border-color:var(--sc);color:#0a0a0c}
+.ok .ti{color:var(--dim)}
+.sco{color:var(--dim);font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap}
+details.day{border:1px solid var(--line);border-radius:14px;background:var(--bg2);margin-bottom:8px;overflow:hidden}
+details.day.today{border-color:var(--ember)}
+summary{padding:13px 16px;cursor:pointer;display:flex;gap:10px;min-height:48px;align-items:center;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary span:first-child{flex:1}
+details .list{border:0;border-top:1px solid var(--line);border-radius:0}
+.exam{border-color:var(--exam)}
+#seance{position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:10;padding:calc(16px + env(safe-area-inset-top)) 0 calc(32px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;gap:12px;color:var(--dim);font-size:15px;margin-bottom:8px}
+.top span{flex:1}
+.bar{height:6px;background:var(--surface2);border-radius:9px;overflow:hidden;margin-bottom:28px}
+.bar i{display:block;height:100%;background:var(--ember)}
+.step h1{font-size:26px;letter-spacing:-.02em;line-height:1.25;font-weight:600;margin-bottom:10px}
+.step p{max-width:62ch}
+.step .row{margin-top:20px}
+.links{display:grid;gap:8px;margin-top:18px}
+.links a{justify-content:flex-start;text-align:left}
+.q{font-size:21px;line-height:1.4;margin:6px 0 16px}
+.r{white-space:pre-line;border-top:1px solid var(--line);padding-top:16px;margin-top:4px;font-size:18px}
+textarea,input[type=number]{background:var(--bg2);border:1px solid var(--line2);border-radius:12px;padding:12px;width:100%;font-size:17px}
+input[type=number]{width:92px;text-align:center}
+textarea{min-height:120px;resize:vertical}
+label{display:block;margin:18px 0 8px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:11px 8px;border-top:1px solid var(--line);text-align:right;font-weight:400}
+td:first-child,th:first-child{text-align:left}
+th{color:var(--dim);font-size:14px;border-top:0}
+.checks label{display:flex;gap:12px;align-items:center;margin:0;min-height:44px}
+.checks input{width:22px;height:22px;accent-color:var(--ember)}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--surface2);border:1px solid var(--line2);border-radius:12px;padding:12px 18px;z-index:20;max-width:90vw}
+#toast:empty{display:none}
+[hidden]{display:none!important}
+@media(max-width:560px){header .wrap{flex-wrap:wrap}nav{width:100%;justify-content:space-between}nav button{padding:6px 9px}}
 </style>
 </head>
 <body>
-<canvas id="fx"></canvas>
-
-<header id="hdr"><div class="wrap hbar">
-  <div class="brand">
-    <b class="serif">La Forge</b>
-    <span class="sub">partiels de janvier</span>
-  </div>
-  <span class="stat xp-h">⚡ <b id="xp">0</b></span>
-  <span class="chip" title="Ton niveau"><span id="lvl">Étincelle</span></span>
-  <span class="chip" title="Jours d'affilée"><span class="flame" id="flame">🔥</span><b id="streak">0</b></span>
-</div></header>
-
-<div class="wrap">
-  <div class="hero">
-    <p class="kicker" id="kicker">Prochain partiel</p>
-    <div class="count">
-      <div class="jbig serif" id="jbig">J–0</div>
-      <div class="meta">
-        <div class="ex" id="exname">—</div>
-        <div class="dt" id="exdate">—</div>
-      </div>
-    </div>
-    <div class="gbar"><i id="gfill"></i></div>
-    <div class="glabel"><span id="gtxt">Ta préparation</span><span id="gpct">0 %</span></div>
-  </div>
-
-  <section style="animation-delay:.05s">
-    <div class="sec-h"><h2>Aujourd'hui</h2><span class="rule"></span><span class="mini" id="todaymini"></span></div>
-    <div class="today" id="todayCard"></div>
-  </section>
-
-  <section style="animation-delay:.12s">
-    <div class="sec-h"><h2>Le parcours</h2><span class="rule"></span><span class="mini" id="pathmini"></span></div>
-    <div id="timeline"></div>
-  </section>
-
-  <section style="animation-delay:.18s">
-    <div class="sec-h"><h2>Tes matières</h2><span class="rule"></span></div>
-    <div class="subs" id="subs"></div>
-  </section>
-
-  <footer>
-    <div>Chaque chapitre : <b style="color:var(--ink-dim)">lis une fois</b>, puis <b style="color:var(--ink-dim)">je t'interroge</b> (rappel actif) · ce qui est raté part en cartes Anki.</div>
-    <div>Avance à ton rythme — la série récompense le fait de t'y mettre, pas la perfection.</div>
-    <button class="reset" id="reset">Réinitialiser ma progression</button>
-  </footer>
+<div id="app">
+<header><div class="wrap"><b class="serif">La Forge</b><span class="flame" id="flame"></span>
+<nav aria-label="Écrans"><button data-v="jour">Aujourd'hui</button><button data-v="parcours">Parcours</button><button data-v="scores">Scores</button><button data-v="reglages">Réglages</button></nav></div></header>
+<main class="wrap" id="vue"></main>
 </div>
-
-<div id="toast"></div>
-<div class="levelup" id="levelup"><div class="card"><div class="lv">Niveau atteint</div><div class="nm serif" id="luName"></div></div></div>
-
-<script>
-"use strict";
-/* ---------------- Données du plan ---------------- */
-const SUB = {
-  anat:{n:"Anatomie",c:"var(--anat)"}, gram:{n:"Grammaire",c:"var(--gram)"},
-  litt:{n:"Littérature",c:"var(--litt)"}, cult:{n:"Culture BD",c:"var(--cult)"},
-  mod:{n:"Module langue",c:"var(--mod)"}, civ:{n:"Civilisation",c:"var(--civ)"},
-  anki:{n:"Anki",c:"var(--anki)"}, rev:{n:"Révision",c:"var(--rev)"}, exam:{n:"Partiel",c:"var(--exam)"}
-};
-const LEVELS=[[0,"Étincelle"],[120,"Apprenti"],[320,"Forgeron"],[620,"Maître-forgeron"],[1000,"Virtuose"],[1500,"Légende de la Forge"]];
-const EXAMS=[
-  {d:"2027-01-12",n:"Langue + Traduction"},
-  {d:"2027-01-13",n:"Littérature + Culture"},
-  {d:"2027-01-14",n:"Civilisation allemande"},
-  {d:"2027-01-23",n:"Anatomie 1 (QCM)"}
-];
-const T=(s,t,d,xp)=>({s,t,d,xp});
-const PLAN=[
- {date:"2026-12-27",ph:"Allemand",ph2:"On attaque la grammaire et le premier chapitre",tasks:[
-   T("anat","Nouveau chapitre","Matin, 8h30 — lecture ciblée puis je t'interroge",50),
-   T("gram","Morphologie","Relis le cours, refais les exercices (lexème, affixes, pluriel)",30),
-   T("anki","Anki + erreurs du jour","Dans le trajet ou le soir",15)]},
- {date:"2026-12-28",ph:"Allemand",ph2:"Le groupe nominal, cœur de l'épreuve de langue",tasks:[
-   T("anat","Nouveau chapitre","Matin — rappel actif",50),
-   T("gram","Marquage du GN","Marques fortes / faibles, déclinaisons",30),
-   T("anki","Anki + erreurs","",15)]},
- {date:"2026-12-29",ph:"Allemand",ph2:"Premier poème : Brecht",tasks:[
-   T("anat","Nouveau chapitre","Matin",50),
-   T("litt","Brecht · « Schlechte Zeit für Lyrik »","Contexte (exil, 1939), forme, sens + 5 phrases-types en allemand",35),
-   T("anki","Anki + erreurs","",15)]},
- {date:"2026-12-30",ph:"Allemand",ph2:"La méthode d'analyse de BD",tasks:[
-   T("anat","Nouveau chapitre","Matin",50),
-   T("cult","Méthode d'analyse d'une BD","Fiche de cours + vocabulaire allemand de la BD",30),
-   T("anki","Anki + erreurs","",15)]},
- {date:"2026-12-31",ph:"Allemand",ph2:"Journée allégée — tiens le fil",tasks:[
-   T("anat","Chapitre léger / consolidation","Matin",40),
-   T("gram","Structure du GN","Exercices interactifs Moodle",30)]},
- {date:"2027-01-01",ph:"Allemand",ph2:"Repos — juste garder la flamme",tasks:[
-   T("anki","Cartes Anki (léger)","Rattrapage tranquille",15)]},
- {date:"2027-01-02",ph:"Allemand",ph2:"Eich + la Trümmerliteratur",tasks:[
-   T("anat","Nouveau chapitre","Matin",50),
-   T("litt","Eich · « Inventur » (1945)","+ contexte Trümmerliteratur, CM 1–2",35),
-   T("anki","Anki + erreurs","",15)]},
- {date:"2027-01-03",ph:"Allemand",ph2:"Les grands repères de la BD",tasks:[
-   T("anat","Nouveau chapitre","Matin",50),
-   T("cult","Résumés BD — partie 1","Du 19e siècle à 1945",30),
-   T("anki","Anki + erreurs","",15)]},
- {date:"2027-01-04",ph:"Allemand",ph2:"Genre et pluriel",tasks:[
-   T("anat","Nouveau chapitre","Matin",50),
-   T("gram","Le genre + la formation du pluriel","Les suffixes qui fixent le genre",30),
-   T("anki","Anki + erreurs","",15)]},
- {date:"2027-01-05",ph:"Allemand",ph2:"Kaschnitz + les années 50",tasks:[
-   T("anat","Nouveau chapitre","Matin",50),
-   T("litt","Kaschnitz · « Hiroshima » (1951)","+ CM Bundesrepublik années 50",35),
-   T("anki","Anki + erreurs","",15)]},
- {date:"2027-01-06",ph:"Allemand",ph2:"Module de langue",tasks:[
-   T("anat","Nouveau chapitre","Matin",50),
-   T("mod","Module de langue","Notions de linguistique + mini-traductions",25),
-   T("anki","Anki + erreurs","",15)]},
- {date:"2027-01-07",ph:"Allemand",ph2:"BD : entraînement sur un cas réel",tasks:[
-   T("anat","Nouveau chapitre","Matin",50),
-   T("cult","Résumés BD — partie 2 + analyse","1945 → aujourd'hui ; entraîne-toi sur Flix, Glückskind 183",30),
-   T("anki","Anki + erreurs","",15)]},
- {date:"2027-01-08",ph:"Allemand",ph2:"Synthèse littérature",tasks:[
-   T("anat","Nouveau chapitre","Matin",50),
-   T("litt","Synthèse des 3 poèmes","+ question de cours sur les 5 CM",35),
-   T("anki","Anki + erreurs","",15)]},
- {date:"2027-01-09",ph:"Allemand",ph2:"Premier blanc + module",tasks:[
-   T("anat","Nouveau chapitre","Matin",50),
-   T("gram","Annale blanche (sujet type GN)","Je t'interroge comme à l'oral",30),
-   T("mod","Révision module de langue","",25)]},
- {date:"2027-01-10",ph:"Allemand",ph2:"Révision des épreuves du 12",tasks:[
-   T("rev","Révision Langue + Traduction","Grammaire GN + module/version (partiels du 12)",40),
-   T("anat","QCM de consolidation","",40)]},
- {date:"2027-01-11",ph:"Allemand",ph2:"Révision des épreuves du 13–14",tasks:[
-   T("rev","Révision Littérature + Culture","3 poèmes + méthode BD",40),
-   T("civ","Civilisation — dès réception du programme","En attente de l'enseignante",30)]},
- {date:"2027-01-12",ph:"Partiels",ph2:"Jour J — Langue",ex:1,tasks:[
-   T("gram","Matin : dernières fiches GN","Déclinaisons, marques",20),
-   T("exam","14h Langue · 16h Langue et Traduction","Amphi 117 — Malesherbes",0)]},
- {date:"2027-01-13",ph:"Partiels",ph2:"Jour J — Littérature & Culture",ex:1,tasks:[
-   T("litt","Matin : relire les 3 poèmes + méthode BD","",20),
-   T("exam","14h Littérature · 16h Culture","Amphi 111 — Malesherbes",0)]},
- {date:"2027-01-14",ph:"Partiels",ph2:"Jour J — Civilisation",ex:1,tasks:[
-   T("civ","Matin : révision civilisation","",20),
-   T("exam","14h Civilisation allemande","Amphi 128 — Malesherbes",0)]},
- {date:"2027-01-15",ph:"Sprint anatomie",ph2:"Tout pour l'anatomie maintenant",tasks:[
-   T("anat","Chapitres restants + QCM","",50),
-   T("anki","Cartes « Erreurs »","",15)]},
- {date:"2027-01-16",ph:"Sprint anatomie",ph2:"",tasks:[
-   T("anat","Chapitres restants + QCM","",50),
-   T("anki","Cartes « Erreurs »","",15)]},
- {date:"2027-01-17",ph:"Sprint anatomie",ph2:"",tasks:[
-   T("anat","Chapitres restants + QCM","",50),
-   T("anki","Cartes « Erreurs »","",15)]},
- {date:"2027-01-18",ph:"Sprint anatomie",ph2:"",tasks:[
-   T("anat","Derniers chapitres + QCM","",50),
-   T("anki","Cartes « Erreurs »","",15)]},
- {date:"2027-01-19",ph:"Sprint anatomie",ph2:"Annales",tasks:[
-   T("anat","QCM annales — mélange de chapitres","",40),
-   T("anki","Cartes « Erreurs »","",15)]},
- {date:"2027-01-20",ph:"Sprint anatomie",ph2:"Points faibles",tasks:[
-   T("anat","QCM annales — tes points faibles","",40),
-   T("anki","Cartes « Erreurs »","",15)]},
- {date:"2027-01-21",ph:"Sprint anatomie",ph2:"Examen blanc",tasks:[
-   T("anat","Examen blanc chronométré","45 min, vrai barème (1 faute 0,5 · 2 → 0,2 · 3+ → 0)",50),
-   T("anki","Cartes « Erreurs »","",15)]},
- {date:"2027-01-22",ph:"Sprint anatomie",ph2:"Veille — on allège",tasks:[
-   T("anat","Révision légère des erreurs + repos","",30),
-   T("rev","Logistique","Jussieu, amphi A3, 9h — repère le campus",10)]},
- {date:"2027-01-23",ph:"Sprint anatomie",ph2:"Jour J — Anatomie",ex:1,tasks:[
-   T("exam","09h Anatomie 1 — QCM 45 min","Jussieu, amphi A3",0)]}
-];
-
-/* ---------------- État ---------------- */
-const KEY="forge_v1";
-let S={done:{},act:{}};
-try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r));}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
-
-// Clé date + matière : insérer une tâche ne décale pas les coches. Une seule tâche par matière et par jour (voir test.js).
-const ID=(di,ti)=>PLAN[di].date+"-"+PLAN[di].tasks[ti].s;
-const todayISO=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
-const WD=["dim","lun","mar","mer","jeu","ven","sam"];
-const MO=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
-function fmt(iso){const[y,m,d]=iso.split("-").map(Number);const dt=new Date(y,m-1,d);return{wd:WD[dt.getDay()],d:d,m:MO[m-1],full:WD[dt.getDay()]+" "+d+" "+MO[m-1]};}
-function daysBetween(a,b){const[y1,m1,d1]=a.split("-").map(Number),[y2,m2,d2]=b.split("-").map(Number);
-  return Math.round((Date.UTC(y2,m2-1,d2)-Date.UTC(y1,m1-1,d1))/864e5);}
-
-function totalXP(){let x=0;PLAN.forEach((day,di)=>day.tasks.forEach((t,ti)=>{if(S.done[ID(di,ti)])x+=t.xp;}));return x;}
-function levelFor(xp){let L=LEVELS[0],nx=null;for(let i=0;i<LEVELS.length;i++){if(xp>=LEVELS[i][0]){L=LEVELS[i];nx=LEVELS[i+1]||null;}}return{name:L[1],cur:L[0],next:nx};}
-function streakCount(){
-  const days=Object.keys(S.act).sort();if(!days.length)return 0;
-  const t=todayISO();let cur=t,count=0,grace=1;
-  while(true){
-    if(S.act[cur]){count++;cur=addDays(cur,-1);continue;}
-    if(cur===t){cur=addDays(cur,-1);continue;}            // today not yet done = ok
-    if(grace>0){grace--;cur=addDays(cur,-1);              // one tolerated gap
-      if(S.act[cur]){continue;}else break;}
-    break;
-  }
-  return count;
-}
-function addDays(iso,n){const[y,m,d]=iso.split("-").map(Number);const dt=new Date(Date.UTC(y,m-1,d+n));
-  return dt.getUTCFullYear()+"-"+String(dt.getUTCMonth()+1).padStart(2,"0")+"-"+String(dt.getUTCDate()).padStart(2,"0");}
-
-/* ---------------- Rendu ---------------- */
-function checkSVG(){return '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';}
-function taskEl(day,di,t,ti){
-  const id=ID(di,ti),done=!!S.done[id];
-  const el=document.createElement("div");
-  el.className="task"+(done?" done":"");el.style.setProperty("--sc",SUB[t.s].c);el.dataset.id=id;el.dataset.di=di;el.dataset.ti=ti;
-  el.innerHTML=
-    '<div class="box">'+checkSVG()+'</div>'+
-    '<div class="tmain"><div class="trow"><span class="tag">'+SUB[t.s].n+'</span>'+
-    '<span class="ttl">'+t.t+'</span>'+(t.xp?'<span class="xp">+'+t.xp+'</span>':'')+'</div>'+
-    (t.d?'<div class="det">'+t.d+'</div>':'')+'</div>';
-  el.addEventListener("click",()=>toggle(el));
-  return el;
-}
-function dayCounts(di){let d=0,tot=0;PLAN[di].tasks.forEach((t,ti)=>{tot++;if(S.done[ID(di,ti)])d++;});return{d,tot};}
-
-function renderToday(){
-  const t=todayISO();let idx=PLAN.findIndex(p=>p.date===t);
-  const card=document.getElementById("todayCard");card.innerHTML="";
-  const mini=document.getElementById("todaymini");
-  if(idx<0){
-    if(t<PLAN[0].date){idx=0;mini.textContent="démarre le "+fmt(PLAN[0].date).full;}
-    else{ // après la fin
-      card.innerHTML='<div style="padding:20px 4px"><div class="serif" style="font-size:22px">C\'est bouclé.</div>'+
-        '<div style="color:var(--ink-dim);font-size:14px;margin-top:6px">Les partiels sont derrière toi. Respire — tu as forgé tout ça jour après jour.</div></div>';
-      mini.textContent="";return;
-    }
-  }else mini.textContent="";
-  const day=PLAN[idx];const f=fmt(day.date);
-  const c=dayCounts(idx);
-  const head='<div class="tt"><span class="d">'+(day.date===t?"Aujourd'hui · ":"")+f.full+'</span><span class="ph">'+day.ph+'</span></div>'+
-    (day.ph2?'<div class="phrase">'+day.ph2+'</div>':'');
-  card.insertAdjacentHTML("beforeend",head);
-  day.tasks.forEach((tk,ti)=>card.appendChild(taskEl(day,idx,tk,ti)));
-  const done=c.d===c.tot&&c.tot>0;
-}
-
-function renderTimeline(){
-  const tl=document.getElementById("timeline");tl.innerHTML="";
-  const t=todayISO();let doneDays=0;
-  PLAN.forEach((day,di)=>{
-    const f=fmt(day.date),c=dayCounts(di);
-    const isNow=day.date===t, isPast=day.date<t, complete=c.tot>0&&c.d===c.tot;
-    if(complete)doneDays++;
-    const el=document.createElement("div");
-    el.className="day"+(isNow?" now":"")+(isPast&&!isNow?" past":"")+(complete?" complete":"")+(day.ex?" examday":"");
-    el.innerHTML=
-     '<div class="dhead"><span class="dot"></span>'+
-     '<div class="dmeta"><div class="dl">'+f.d+' '+f.m+' <span class="wd">· '+f.wd+'</span></div>'+
-     '<div class="dp">'+day.ph+(day.ph2?' — '+day.ph2:'')+'</div></div>'+
-     '<div class="dprog"><span>'+c.d+'/'+c.tot+'</span><span class="mini-bar"><i style="width:'+(c.tot?c.d/c.tot*100:0)+'%"></i></span></div>'+
-     '<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></div>'+
-     '<div class="dbody"><div><div class="inner"></div></div></div>';
-    const inner=el.querySelector(".inner");
-    day.tasks.forEach((tk,ti)=>inner.appendChild(taskEl(day,di,tk,ti)));
-    el.querySelector(".dhead").addEventListener("click",()=>{el.classList.toggle("open");});
-    if(isNow)el.classList.add("open");
-    tl.appendChild(el);
-  });
-  document.getElementById("pathmini").textContent=doneDays+" / "+PLAN.length+" jours forgés";
-}
-
-function renderSubs(){
-  const box=document.getElementById("subs");box.innerHTML="";
-  const order=["anat","gram","litt","cult","mod","civ","rev","anki"];
-  const agg={};order.forEach(k=>agg[k]={d:0,tot:0});
-  PLAN.forEach((day,di)=>day.tasks.forEach((t,ti)=>{if(t.s==="exam")return;if(!agg[t.s])agg[t.s]={d:0,tot:0};
-    agg[t.s].tot++;if(S.done[ID(di,ti)])agg[t.s].d++;}));
-  order.forEach(k=>{const a=agg[k];if(!a||!a.tot)return;
-    const pct=Math.round(a.d/a.tot*100);
-    const el=document.createElement("div");el.className="sub"+(k==="civ"?" wait":"");el.style.setProperty("--sc",SUB[k].c);
-    el.innerHTML='<div class="sh"><span class="sw"></span><b>'+SUB[k].n+'</b></div>'+
-      '<div class="pbar"><i style="width:'+pct+'%"></i></div>'+
-      '<div class="sc2"><span>'+a.d+'/'+a.tot+'</span><span>'+pct+' %</span></div>';
-    box.appendChild(el);
-  });
-}
-
-function renderStats(){
-  const xp=totalXP(),L=levelFor(xp),st=streakCount();
-  document.getElementById("xp").textContent=xp;
-  document.getElementById("lvl").textContent=L.name;
-  document.getElementById("streak").textContent=st;
-  const fl=document.getElementById("flame");fl.classList.toggle("alive",st>0);fl.style.opacity=st>0?1:.4;
-  // préparation globale (hors examens)
-  let d=0,tot=0;PLAN.forEach((day,di)=>day.tasks.forEach((t,ti)=>{if(t.s==="exam")return;tot++;if(S.done[ID(di,ti)])d++;}));
-  const pct=tot?Math.round(d/tot*100):0;
-  document.getElementById("gfill").style.width=pct+"%";
-  document.getElementById("gpct").textContent=pct+" %";
-  // countdown
-  const t=todayISO();let nx=EXAMS.find(e=>e.d>=t)||EXAMS[EXAMS.length-1];
-  const dd=daysBetween(t,nx.d);const f=fmt(nx.d);
-  const jb=document.getElementById("jbig");
-  if(dd>0){jb.textContent="J–"+dd;document.getElementById("kicker").textContent="Prochain partiel";}
-  else if(dd===0){jb.textContent="J";document.getElementById("kicker").textContent="C'est aujourd'hui";}
-  else{jb.textContent="✓";document.getElementById("kicker").textContent="Partiels terminés";}
-  document.getElementById("exname").textContent=nx.n;
-  document.getElementById("exdate").textContent=f.full;
-  return {xp,level:L.name};
-}
-
-/* ---------------- Interaction ---------------- */
-let lastLevel=levelFor(totalXP()).name;
-function toggle(el){
-  const id=el.dataset.id,di=+el.dataset.di;
-  const now=!S.done[id];
-  if(now){S.done[id]=1;S.act[todayISO()]=1;}
-  else{delete S.done[id];}
-  save();
-  // maj visuelle locale (toutes les copies de cette tâche)
-  document.querySelectorAll('.task[data-id="'+id+'"]').forEach(x=>x.classList.toggle("done",now));
-  if(now){const r=el.querySelector(".box").getBoundingClientRect();embers(r.left+r.width/2,r.top+r.height/2,SUB[PLAN[di].tasks[+el.dataset.ti].s].c,6);}
-  // maj barres/compteurs
-  syncDayBars(di);renderSubs();
-  const st=renderStats();
-  // journée complète ?
-  const c=dayCounts(di);
-  if(now&&c.tot>0&&c.d===c.tot){dayDone(di);}
-  // level up ?
-  if(st.level!==lastLevel){levelUp(st.level);lastLevel=st.level;}
-  renderToday();
-}
-function syncDayBars(di){
-  const c=dayCounts(di);
-  document.querySelectorAll('.day').forEach((dEl,i)=>{});
-  // met à jour la timeline (barre + classes) du jour concerné
-  const tl=document.getElementById("timeline").children[di];
-  if(tl){const prog=tl.querySelector(".dprog span"),bar=tl.querySelector(".mini-bar>i");
-    prog.textContent=c.d+"/"+c.tot;bar.style.width=(c.tot?c.d/c.tot*100:0)+"%";
-    tl.classList.toggle("complete",c.tot>0&&c.d===c.tot);}
-  // compteur jours forgés
-  let doneDays=0;PLAN.forEach((d,ix)=>{const cc=dayCounts(ix);if(cc.tot>0&&cc.d===cc.tot)doneDays++;});
-  document.getElementById("pathmini").textContent=doneDays+" / "+PLAN.length+" jours forgés";
-}
-function dayDone(di){
-  const f=fmt(PLAN[di].date);
-  toast("🔥","<b>Journée forgée</b> — "+f.d+" "+f.m);
-  burst();
-}
-
-/* ---------------- Effets ---------------- */
-const cv=document.getElementById("fx"),cx=cv.getContext("2d");
-let parts=[],raf=null;
-function sizeCv(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);}
-sizeCv();addEventListener("resize",sizeCv);
-const RM=matchMedia("(prefers-reduced-motion:reduce)").matches;
-function embers(x,y,color,n){
-  if(RM)return;
-  const col=getComputedStyle(document.documentElement).getPropertyValue(color.replace("var(","").replace(")",""))||"#ff7a1a";
-  for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,sp=1+Math.random()*3;
-    parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-1,life:1,col:col.trim()||"#ff8c42",r:1.5+Math.random()*2});}
-  if(!raf)loop();
-}
-function burst(){if(RM)return;const x=innerWidth/2,y=innerHeight*0.55;
-  for(let i=0;i<46;i++){const a=Math.random()*Math.PI*2,sp=2+Math.random()*5;
-    parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-2.2,life:1,col:["#ff7a1a","#ffb24d","#ff8c42","#fcd34d"][i%4],r:1.6+Math.random()*2.6});}
-  if(!raf)loop();}
-function loop(){
-  cx.clearRect(0,0,cv.width,cv.height);
-  parts=parts.filter(p=>p.life>0);
-  parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=0.08;p.vx*=0.99;p.life-=0.022;
-    cx.globalAlpha=Math.max(p.life,0);cx.fillStyle=p.col;
-    cx.beginPath();cx.arc(p.x,p.y,p.r*p.life,0,7);cx.fill();});
-  cx.globalAlpha=1;
-  if(parts.length)raf=requestAnimationFrame(loop);else{raf=null;cx.clearRect(0,0,cv.width,cv.height);}
-}
-let toTimer=[];
-function toast(ic,html){
-  const box=document.getElementById("toast");
-  const el=document.createElement("div");el.className="toast";el.innerHTML='<span style="font-size:16px">'+ic+'</span><span>'+html+'</span>';
-  box.appendChild(el);requestAnimationFrame(()=>el.classList.add("in"));
-  setTimeout(()=>{el.classList.remove("in");setTimeout(()=>el.remove(),450);},2600);
-}
-function levelUp(name){
-  const lu=document.getElementById("levelup");document.getElementById("luName").textContent=name;
-  lu.classList.add("in");burst();
-  setTimeout(()=>lu.classList.remove("in"),1900);
-}
-
-/* ---------------- Reset ---------------- */
-document.getElementById("reset").addEventListener("click",()=>{
-  if(confirm("Tout remettre à zéro ? Tes coches, ton XP et ta série seront effacés. (Le planning, lui, reste.)")){
-    S={done:{},act:{}};save();lastLevel=LEVELS[0][1];renderAll();toast("↺","Progression réinitialisée");}
-});
-
-/* ---------------- Scroll header ---------------- */
-addEventListener("scroll",()=>{document.getElementById("hdr").classList.toggle("scrolled",scrollY>8);},{passive:true});
-
-/* ---------------- Init ---------------- */
-function renderAll(){renderStats();renderToday();renderTimeline();renderSubs();}
-renderAll();
-// L'app installée reste en mémoire : on rafraîchit quand le jour a changé.
-let shownDay=todayISO();
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&shownDay!==todayISO()){shownDay=todayISO();renderAll();}});
-if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
-</script>
+<div id="seance" role="dialog" aria-modal="true" aria-label="Séance" hidden><div class="wrap" id="sv"></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="fichier" accept=".json,application/json" hidden>
+<script src="plan.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
