@@ -3,7 +3,7 @@
    L'id ne change jamais : c'est lui qui porte la coche et le score. */
 // Fonction isolée : ses abréviations (S, J, A, K) ne doivent pas entrer en conflit avec app.js.
 const {PLAN,SUB,EXAMS}=(()=>{
-const SUB={anat:{n:"Anatomie",c:"--anat"},lang:{n:"Langue",c:"--gram",co:5},trad:{n:"Traduction",c:"--mod",co:4},litt:{n:"Littérature",c:"--litt",co:5},
+const SUB={anat:{n:"Anatomie",c:"--anat"},lang:{n:"Langue (grammaire)",c:"--gram",co:5},trad:{n:"Traduction",c:"--mod",co:4},litt:{n:"Littérature",c:"--litt",co:5},
  cult:{n:"Culture BD",c:"--cult",co:5},civi:{n:"Civilisation",c:"--civ",co:5},diag:{n:"Diagnostic",c:"--rev"},anki:{n:"Anki",c:"--anki"},exam:{n:"Partiel",c:"--exam"}};
 const EXAMS=[
  {d:"2027-01-12",h:"14h",n:"Langue",l:"Amphi 117, Malesherbes"},{d:"2027-01-12",h:"16h",n:"Langue et traduction",l:"Amphi 117, Malesherbes"},

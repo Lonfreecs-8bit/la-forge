@@ -16,4 +16,12 @@ const { LAENDER } = require("./carte.js"), { VERBES, conjugaisons } = require(".
 assert.strictEqual(new Set(Object.values(LAENDER).map(l => l.c)).size, 16, "16 Länder, 16 capitales");
 for (const [v, [, pr, pt]] of Object.entries(VERBES)) assert(pr.split("/").length === 6 && pt.split("/").length === 6, "6 formes : " + v);
 for (let i = 0; i < 500; i++) for (const c of conjugaisons(12)) assert(!/undefined/.test(c.join()), c.join());
+const { GRAMMAIRE, declinaisons } = require("./grammaire.js");
+const gn = declinaisons(100).map(c => c.join(" | "));
+for (const [q, r] of [["mit …\nDécline : alt + Mann (der) avec l'article défini.", "dem alten Mann"], ["Ich sehe …\nDécline : alt + Mann (der) avec l'article indéfini.", "einen alten Mann"],
+  ["Sujet du verbe\nDécline : klein + Kind (das) avec l'article indéfini.", "ein kleines Kind"], ["wegen …\nDécline : jung + Frau (die) avec aucun déterminant, au pluriel.", "junger Frauen"], ["mit …\nDécline : alt + Freund (der) avec l'article défini, au pluriel.", "den alten Freunden"], ["mit …\nDécline : nett + Kind (das) avec kein, au pluriel.", "keinen netten Kindern"]]) {
+  let vu; for (let i = 0; i < 400 && !vu; i++) vu = declinaisons(24).find(c => c[0] === q);
+  assert(vu && vu[1].startsWith(r + "\n"), q + " -> " + (vu && vu[1]));
+}
+assert(!/undefined|NaN/.test(gn.join() + JSON.stringify(GRAMMAIRE)));
 console.log("OK :", t.length, "tâches,", PLAN.length, "jours");

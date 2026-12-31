@@ -96,8 +96,10 @@ function vScores(){const R=MAT.map(s=>[s,resume(s)]),b=R.filter(([,r])=>r.blanc!
       h("tbody",{},R.map(([s,r])=>h("tr",{},h("td",{},SUB[s].n),h("td",{},pc(r.dep)),h("td",{},pc(r.moy)),h("td",{},r.blanc==null?"–":fr(r.blanc)+"/20"),h("td",{},String(r.rates))))))),
     b.length?h("p",{class:"when"},"Moyenne de tes essais blancs, avec les coefficients : ",h("strong",{},fr(Math.round(10*b.reduce((a,[s,r])=>a+SUB[s].co*r.blanc,0)/co)/10)+"/20"),b.length<5?" ("+b.length+" épreuve"+(b.length>1?"s":"")+" sur 5)":""):h("p",{class:"when"},"Ta moyenne apparaîtra après le premier essai blanc, le 7 janvier."),
     h("div",{class:"row"},h("button",{on:()=>copier("Voici mes scores dans La Forge :\n"+R.map(([s,r])=>SUB[s].n+" : départ "+pc(r.dep)+", 3 dernières "+pc(r.moy)+", essai blanc "+(r.blanc==null?"–":fr(r.blanc)+"/20")).join("\n")+"\nRecalcule ma prévision et dis-moi quelle matière renforcer.")},"Copier mes scores pour Claude"),h("button",{on:partagerAnki,disabled:!textes().length},"Exporter mes ratés pour Anki"))];}
-function vEntrainer(){const b=(t,x,e)=>h("button",{class:"item",sc:"--mod",on:()=>entrainer(t,e)},h("span",{class:"t"},h("span",{class:"ti"},t),h("span",{class:"dim small"},x)));
+function vEntrainer(){const b=(t,x,e,s)=>h("button",{class:"item",on:()=>entrainer(t,e,s)},h("span",{class:"t"},h("span",{class:"ti"},t),h("span",{class:"dim small"},x)));
   return[h("p",{class:"when"},"Quand tu veux, sans score. Tes ratés reviennent dans les rappels."),
+    h("h2",{},"Grammaire du groupe nominal"),h("div",{class:"list"},b("Décliner","12 groupes tirés au sort : le bon cas et qui porte la marque",{q:"decl"},"lang"),
+      ...[["marquage","Marquage et cas"],["morphologie","Morphologie"],["structure","Structure du GN"],["genre","Genre et pluriel"]].map(([k,n])=>b(n,GRAMMAIRE[k].length+" questions",{q:k},"lang"))),
     h("h2",{},"Carte des Bundesländer"),h("div",{class:"list"},b("Apprendre la carte","Touche un Land pour voir son nom et sa capitale",{q:"voir"}),b("Placer les Länder","Un nom s'affiche, tu touches la région",{q:"placer"}),b("Nommer le Land et sa capitale","Une région s'allume, tu écris les deux noms",{q:"nommer"})),
     h("h2",{},"Présent, parfait, prétérit"),h("div",{class:"list"},b("Conjuguer","12 formes tirées au sort parmi "+Object.keys(VERBES).length+" verbes",{q:"conj"}),b("Expliquer la formation des temps",FORMATION.length+" questions de cours",{q:"formation"})),
     h("p",{class:"dim small",style:"margin-top:14px"},"Fond de carte : ",h("a",{href:"https://mapsvg.com/maps/germany",target:"_blank",rel:"noopener"},"MapSVG"),", licence ",h("a",{href:"https://creativecommons.org/licenses/by/4.0/",target:"_blank",rel:"noopener"},"CC BY 4.0"),", modifié.")];}
@@ -139,7 +141,7 @@ function ouvrir(id,court=false){const t=tache(id);if(!t)return;
   if(!testee(t)){S.cur={id,i:0,t0:Date.now(),d:auj()};save();$("#app").inert=true;$("#seance").hidden=false;libre(t);veiller();return;}
   if(!S.cur||S.cur.id!==id)S.cur={id,i:0,el:0,court:court?1:0};
   S.cur.d=auj();S.cur.t0=Date.now()-(S.cur.el||0);save();Q=S.cur.q||null;$("#app").inert=true;$("#seance").hidden=false;veiller();etape();}
-function entrainer(titre,e){hors=true;Q=null;$("#app").inert=true;$("#seance").hidden=false;veiller();quiz({id:"libre",k:"libre",s:"trad",t:"Entraînement",m:0},{...e,t:titre},0,0);}
+function entrainer(titre,e,s="trad"){hors=true;Q=null;$("#app").inert=true;$("#seance").hidden=false;veiller();quiz({id:"libre",k:"libre",s,t:"Entraînement",m:0},{...e,t:titre},0,0);}
 function fermer(){clearInterval(tic);if(S.cur&&!hors){S.cur.el=Date.now()-S.cur.t0;save();}$("#seance").hidden=true;$("#app").inert=false;if(verrou){verrou.release().catch(()=>{});verrou=null;}Q=null;hors=false;rendre();scrollTo(0,0);}
 async function veiller(){try{if(navigator.wakeLock&&!verrou){verrou=await navigator.wakeLock.request("screen");verrou.addEventListener("release",()=>verrou=null);}}catch(e){verrou=null;}}
 function cadre(t,titre,i,n,...kids){const reste=h("span",{});const v=$("#sv");
@@ -157,6 +159,8 @@ function etape(){const t=tache(S.cur.id),E=etapes(t,S.cur.court);if(S.cur.i>=E.l
 function paquet(t,genre){if(genre==="test")return cartes(t).map(c=>[c[0],c[1],c[2]||t.s]);
   if(genre==="conj")return conjugaisons(12).map(c=>[...c,t.s]);
   if(genre==="formation")return melange(FORMATION).map(c=>[...c,t.s]);
+  if(genre==="decl")return declinaisons(12).map(c=>[...c,t.s]);
+  if(Object.hasOwn(GRAMMAIRE,genre))return melange(GRAMMAIRE[genre]).map(c=>[...c,t.s]);
   if(genre==="placer")return melange(Object.entries(LAENDER)).map(([id,l])=>["Place "+l.n+" sur la carte.",l.n+" ("+l.f+")\nCapitale : "+l.c,t.s,id,1]);
   if(genre==="nommer")return melange(Object.entries(LAENDER).map(([id,l],i)=>["Région "+(i+1)+", en orange : quel est ce Land, et quelle est sa capitale ?",l.n+" ("+l.f+")\nCapitale : "+l.c,t.s,id]));
   if(genre==="rates")return ratesDe(t.s).map(enCarte);
@@ -190,7 +194,7 @@ function quiz(t,e,i,n){
       Q.vis?h("div",{class:"row",style:"margin:0 0 14px"},h("button",{class:"main",id:"juste",on:()=>rep(bon)},"Suivant")):null,
       carte(Q.vis?{cl:{[Q.tap]:"faux",[c[3]]:"bon"},ville:c[3],nom:1}:{clic:x=>{Q.vis=true;Q.tap=x;save();quiz(t,e,i,n);}}));
     if(Q.vis)$("#juste").focus({preventScroll:true});return;}
-  cadre(t,e.t,i,n,h("p",{class:"dim small"},"Réponds à l'écrit ou à voix haute avant de regarder. Encore "+Q.file.length+"."),h("div",{class:"card",style:"margin-top:14px"},LAENDER[c[3]]?carte({cl:{[c[3]]:"actif"},ville:c[3],nom:Q.vis}):null,h("p",{class:"q"},c[0]),Q.vis?h("p",{class:"r"},c[1]):h("button",{class:"main",id:"voir",on:()=>{Q.vis=true;quiz(t,e,i,n);}},"Voir la réponse")),
+  cadre(t,e.t,i,n,h("p",{class:"dim small"},"Réponds à l'écrit ou à voix haute avant de regarder. Encore "+Q.file.length+"."),h("div",{class:"card",style:"margin-top:14px"},LAENDER[c[3]]?carte({cl:{[c[3]]:"actif"},ville:c[3],nom:Q.vis}):null,h("p",{class:"q",style:"white-space:pre-line"},c[0]),Q.vis?h("p",{class:"r"},c[1]):h("button",{class:"main",id:"voir",on:()=>{Q.vis=true;quiz(t,e,i,n);}},"Voir la réponse")),
     Q.vis?h("div",{class:"row"},h("button",{class:"main",id:"juste",on:()=>rep(true)},"Juste"),h("button",{id:"rate",on:()=>rep(false)},"Raté ou incomplet")):null);
   const b=$("#voir")||$("#juste");if(b)b.focus({preventScroll:true});}
 function score(t,i,n,s20){const r=S.cur.res||{},a=h("input",{type:"number",min:0,max:100,step:"0.5",inputmode:"decimal","aria-label":"Bonnes réponses",value:r.n==null?"":r.n}),b=h("input",{type:"number",min:1,max:100,inputmode:"numeric","aria-label":"Total",value:r.sur||(s20?20:10)}),z=h("textarea",{"aria-label":"Erreurs à revoir",placeholder:"question ; réponse"});
