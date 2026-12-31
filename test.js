@@ -12,4 +12,8 @@ for (const x of t) {
   for (const l of x.l || []) assert(l.length === 3 && Number.isInteger(l[2]), "lien " + x.id);
 }
 for (const k of ["2026-12-27-anat", "2026-12-27-anki", "2027-01-15-anat"]) assert(t.some(x => x.id === k), "ancienne clé perdue " + k);
+const { LAENDER } = require("./carte.js"), { VERBES, conjugaisons } = require("./temps.js");
+assert.strictEqual(new Set(Object.values(LAENDER).map(l => l.c)).size, 16, "16 Länder, 16 capitales");
+for (const [v, [, pr, pt]] of Object.entries(VERBES)) assert(pr.split("/").length === 6 && pt.split("/").length === 6, "6 formes : " + v);
+for (let i = 0; i < 500; i++) for (const c of conjugaisons(12)) assert(!/undefined/.test(c.join()), c.join());
 console.log("OK :", t.length, "tâches,", PLAN.length, "jours");

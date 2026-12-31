@@ -1,6 +1,6 @@
 // Réseau d'abord (les mises à jour arrivent à l'ouverture), cache si hors ligne ou trop lent.
 const CACHE = "la-forge";
-const FILES = ["./", "plan.js", "app.js", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
+const FILES = ["./", "plan.js", "carte.js", "temps.js", "app.js", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {
   self.skipWaiting();
